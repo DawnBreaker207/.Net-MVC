@@ -1,0 +1,32 @@
+@model ProductFormViewModel
+@{
+    ViewData["Title"] = "Thêm Sản phẩm";
+}
+
+<div class="page-header">
+    <h3 class="page-title">
+        <span class="page-title-icon bg-gradient-primary text-white me-2">
+            <i class="mdi mdi-plus-box"></i>
+        </span> Thêm Sản phẩm mới
+    </h3>
+    <a class="btn btn-light btn-sm" asp-action="Index">Quay lại danh sách</a>
+</div>
+
+<div class="row">
+    <div class="col-lg-8 grid-margin stretch-card">
+        <div class="card">
+            <div class="card-body">
+                <form asp-action="Create" method="post" enctype="multipart/form-data">
+                    @Html.AntiForgeryToken()
+                    <partial name="_ProductFormFields" model="Model" />
+                    <button type="submit" class="btn btn-gradient-primary me-2">Lưu sản phẩm</button>
+                    <a asp-action="Index" class="btn btn-light">Hủy</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,23 @@
+@model Product
+@{
+    ViewData["Title"] = "Xóa Sản phẩm";
+}
+
+<div class="page-header">
+    <h3 class="page-title">
+        <span class="page-title-icon bg-gradient-danger text-white me-2">
+            <i class="mdi mdi-delete"></i>
+        </span> Xác nhận xóa Sản phẩm
+    </h3>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <p class="mb-3">Bạn có chắc chắn muốn xóa sản phẩm <strong>@Model.Name</strong> (#@Model.Id, Danh mục: <strong>@(Model.Category?.Name ?? "N/A")</strong>, Giá: <strong>$@Model.Price.ToString("0.00")</strong>)?</p>
+        <form asp-action="Delete" asp-route-id="@Model.Id" method="post">
+            @Html.AntiForgeryToken()
+            <button type="submit" class="btn btn-gradient-danger me-2">Xác nhận xóa</button>
+            <a asp-action="Index" class="btn btn-light">Quay lại</a>
+        </form>
+    </div>
+</div>

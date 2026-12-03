@@ -1,0 +1,40 @@
+@model Product
+@{
+    ViewData["Title"] = "Chi tiết Sản phẩm";
+    var imgSrc = string.IsNullOrWhiteSpace(Model.Image) ? Url.Content("~/img/featured/feature-1.jpg") : Url.Content("~/" + Model.Image.TrimStart('/'));
+}
+
+<div class="page-header">
+    <h3 class="page-title">
+        <span class="page-title-icon bg-gradient-primary text-white me-2">
+            <i class="mdi mdi-information-outline"></i>
+        </span> Chi tiết Sản phẩm #@Model.Id
+    </h3>
+    <a class="btn btn-light btn-sm" asp-action="Index">Quay lại danh sách</a>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <div class="row align-items-center">
+            <div class="col-md-4 text-center mb-3 mb-md-0">
+                <img src="@imgSrc" alt="@Model.Name" class="img-fluid rounded border" style="max-height:280px;object-fit:cover;" onerror="this.src='@Url.Content("~/img/featured/feature-1.jpg")'" />
+            </div>
+            <div class="col-md-8">
+                <h3 class="mb-3">@Model.Name</h3>
+                <dl class="row mb-4">
+                    <dt class="col-sm-4">Mã sản phẩm</dt>
+                    <dd class="col-sm-8">#@Model.Id</dd>
+                    <dt class="col-sm-4">Danh mục</dt>
+                    <dd class="col-sm-8"><span class="badge badge-gradient-info">@(Model.Category?.Name ?? "N/A")</span></dd>
+                    <dt class="col-sm-4">Giá bán</dt>
+                    <dd class="col-sm-8 text-primary fw-bold">$@Model.Price.ToString("0.00")</dd>
+                    <dt class="col-sm-4">Đường dẫn ảnh</dt>
+                    <dd class="col-sm-8"><code>@Model.Image</code></dd>
+                </dl>
+                <a class="btn btn-gradient-primary" asp-action="Edit" asp-route-id="@Model.Id">Sửa sản phẩm</a>
+                <a class="btn btn-outline-danger ms-2" asp-action="Delete" asp-route-id="@Model.Id">Xóa</a>
+                <a class="btn btn-light ms-2" asp-action="Index">Quay lại</a>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,29 @@
+@model Category
+@{
+    ViewData["Title"] = "Xóa Danh mục";
+}
+
+<div class="page-header">
+    <h3 class="page-title">
+        <span class="page-title-icon bg-gradient-danger text-white me-2">
+            <i class="mdi mdi-delete"></i>
+        </span> Xác nhận xóa Danh mục
+    </h3>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <p class="mb-3">Bạn có chắc chắn muốn xóa danh mục <strong>@Model.Name</strong> (#@Model.Id)?</p>
+        @if (Model.Products.Count > 0)
+        {
+            <div class="alert alert-warning">
+                Danh mục này hiện có <strong>@Model.Products.Count sản phẩm</strong>. Vui lòng chuyển hoặc xóa các sản phẩm trước khi xóa danh mục.
+            </div>
+        }
+        <form asp-action="Delete" asp-route-id="@Model.Id" method="post">
+            @Html.AntiForgeryToken()
+            <button type="submit" class="btn btn-gradient-danger me-2" disabled="@(Model.Products.Count > 0 ? "disabled" : null)">Xác nhận xóa</button>
+            <a asp-action="Index" class="btn btn-light">Quay lại</a>
+        </form>
+    </div>
+</div>

@@ -1,0 +1,43 @@
+@model ProductFormViewModel
+
+<div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+<div class="form-group mb-3">
+    <label asp-for="Name" class="form-label"></label>
+    <input asp-for="Name" class="form-control" placeholder="Ví dụ: Fresh Organic Apple" />
+    <span asp-validation-for="Name" class="text-danger"></span>
+</div>
+
+<div class="row">
+    <div class="col-md-6 form-group mb-3">
+        <label asp-for="Price" class="form-label"></label>
+        <input asp-for="Price" type="number" step="0.01" min="0.01" class="form-control" />
+        <span asp-validation-for="Price" class="text-danger"></span>
+    </div>
+    <div class="col-md-6 form-group mb-3">
+        <label asp-for="CategoryId" class="form-label"></label>
+        <select asp-for="CategoryId" asp-items="Model.Categories" class="form-select">
+            <option value="">-- Chọn danh mục --</option>
+        </select>
+        <span asp-validation-for="CategoryId" class="text-danger"></span>
+    </div>
+</div>
+
+<div class="form-group mb-3">
+    <label asp-for="ImageFile" class="form-label"></label>
+    <input asp-for="ImageFile" type="file" accept=".jpg,.jpeg,.png,.webp" class="form-control" />
+    <span asp-validation-for="ImageFile" class="text-danger"></span>
+    <small class="text-muted">Nếu không chọn ảnh mới, hệ thống giữ nguyên đường dẫn ảnh bên dưới.</small>
+</div>
+
+<div class="form-group mb-4">
+    <label asp-for="Image" class="form-label"></label>
+    <input asp-for="Image" class="form-control" placeholder="img/featured/feature-1.jpg" />
+    <span asp-validation-for="Image" class="text-danger"></span>
+    @if (!string.IsNullOrWhiteSpace(Model.Image))
+    {
+        <div class="mt-2">
+            <img src="@Url.Content("~/" + Model.Image.TrimStart('/'))" alt="Preview" style="height:72px;border-radius:6px;object-fit:cover;" onerror="this.style.display='none'" />
+        </div>
+    }
+</div>
