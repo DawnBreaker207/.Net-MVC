@@ -1,0 +1,123 @@
+@model Tutorial.ViewModels.PagedResult<Tutorial.Models.TDanhMucSp>
+@{
+    ViewData["Title"] = ViewBag.CategoryName ?? "Sản phẩm theo loại";
+    ViewData["Nav"] = "Shop";
+}
+
+<section class="hero hero-normal">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-3">
+                <div class="hero__categories">
+                    <div class="hero__categories__all">
+                        <i class="fa fa-bars"></i>
+                        <span>All departments</span>
+                    </div>
+                    @await Component.InvokeAsync("CategoryMenu")
+                </div>
+            </div>
+            <div class="col-lg-9">
+                <div class="hero__search">
+                    <div class="hero__search__form">
+                        <form asp-controller="Home" asp-action="Shop" method="get">
+                            <div class="hero__search__categories">
+                                All Categories
+                                <span class="arrow_carrot-down"></span>
+                            </div>
+                            <input type="text" name="search" placeholder="What do you need?">
+                            <button type="submit" class="site-btn">SEARCH</button>
+                        </form>
+                    </div>
+                    <div class="hero__search__phone">
+                        <div class="hero__search__phone__icon">
+                            <i class="fa fa-phone"></i>
+                        </div>
+                        <div class="hero__search__phone__text">
+                            <h5>+65 11.188.888</h5>
+                            <span>support 24/7 time</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="breadcrumb-section set-bg" data-setbg="@Url.Content("~/img/breadcrumb.jpg")">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-12 text-center">
+                <div class="breadcrumb__text">
+                    <h2>@ViewBag.CategoryName</h2>
+                    <div class="breadcrumb__option">
+                        <a asp-controller="Home" asp-action="Index">Home</a>
+                        <a asp-controller="Home" asp-action="Shop">Shop</a>
+                        <span>@ViewBag.CategoryName</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="featured spad">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-12">
+                <div class="section-title">
+                    <h2>@ViewBag.CategoryName (@Model.TotalItems sản phẩm)</h2>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            @if (Model.Items.Count == 0)
+            {
+                <div class="col-lg-12 text-center py-4">
+                    <p>Chưa có sản phẩm nào trong loại này.</p>
+                </div>
+            }
+            else
+            {
+                @foreach (var item in Model.Items)
+                {
+                    var imgSrc = string.IsNullOrWhiteSpace(item.AnhDaiDien)
+                        ? Url.Content("~/img/featured/feature-1.jpg")
+                        : Url.Content("~/ProductsImages/" + item.AnhDaiDien.Trim());
+                    <div class="col-lg-3 col-md-4 col-sm-6">
+                        <div class="featured__item">
+                            <div class="featured__item__pic set-bg" data-setbg="@imgSrc">
+                                <ul class="featured__item__pic__hover">
+                                    <li><a href="#"><i class="fa fa-heart"></i></a></li>
+                                    <li><a asp-controller="Home" asp-action="ShopDetails" asp-route-maSp="@item.MaSp"><i class="fa fa-retweet"></i></a></li>
+                                    <li><a href="#"><i class="fa fa-shopping-cart"></i></a></li>
+                                </ul>
+                            </div>
+                            <div class="featured__item__text">
+                                <h6><a asp-controller="Home" asp-action="ShopDetails" asp-route-maSp="@item.MaSp">@item.TenSp</a></h6>
+                                <h5>@(item.GiaNhoNhat.HasValue ? item.GiaNhoNhat.Value.ToString("#,##0") + " đ" : "Liên hệ")</h5>
+                            </div>
+                        </div>
+                    </div>
+                }
+            }
+        </div>
+        @if (Model.TotalPages > 1)
+        {
+            <div class="product__pagination text-center mt-4">
+                @if (Model.HasPreviousPage)
+                {
+                    <a asp-controller="Home" asp-action="ProductsByCategory" asp-route-maLoai="@ViewBag.MaLoai" asp-route-page="@(Model.PageNumber - 1)"><i class="fa fa-long-arrow-left"></i></a>
+                }
+                @for (int i = 1; i <= Model.TotalPages; i++)
+                {
+                    <a asp-controller="Home" asp-action="ProductsByCategory" asp-route-maLoai="@ViewBag.MaLoai" asp-route-page="@i"
+                       style="@(i == Model.PageNumber ? "background:#7fad39;border-color:#7fad39;color:#ffffff;" : "")">@i</a>
+                }
+                @if (Model.HasNextPage)
+                {
+                    <a asp-controller="Home" asp-action="ProductsByCategory" asp-route-maLoai="@ViewBag.MaLoai" asp-route-page="@(Model.PageNumber + 1)"><i class="fa fa-long-arrow-right"></i></a>
+                }
+            </div>
+        }
+    </div>
+</section>

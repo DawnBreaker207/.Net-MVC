@@ -1,0 +1,90 @@
+@model IEnumerable<Tutorial.Models.TLoaiSp>
+@{
+    bool useAjax = ViewBag.UseAjax is bool flag && flag;
+}
+
+@if (useAjax)
+{
+    <ul id="menuCategoryAjax">
+        <li>
+            <a style="cursor:pointer; color:#7fad39; font-weight:600;" onclick="showProductsByCategory('', 'Tất cả sản phẩm', this)">Tất cả sản phẩm</a>
+        </li>
+        @foreach (var category in Model)
+        {
+            var maLoai = category.MaLoai.Trim();
+            var tenLoai = (category.Loai ?? maLoai).Trim();
+            <li>
+                <a style="cursor:pointer" onclick="showProductsByCategory('@maLoai', '@tenLoai.Replace("'", "\\'")', this)">@tenLoai</a>
+            </li>
+        }
+    </ul>
+
+    <script>
+        function showProductsByCategory(maLoai, categoryName, element) {
+            const url = maLoai ? `/api/productapi/${encodeURIComponent(maLoai)}` : '/api/productapi';
+            $.ajax({
+                type: 'GET',
+                url: url,
+                dataType: 'json',
+                success: function (data) {
+                    let html = '';
+                    if (!data || data.length === 0) {
+                        html = "<div class='col-lg-12 text-center py-4'><p>Không có sản phẩm nào thuộc loại này.</p></div>";
+                    } else {
+                        $.each(data, function (index, item) {
+                            const maSp = (item.maSp || '').trim();
+                            const imgFile = (item.anhDaiDien || '').trim();
+                            const imgPath = imgFile ? '/ProductsImages/' + imgFile : '/img/featured/feature-1.jpg';
+                            const priceText = item.giaNhoNhat != null
+                                ? Number(item.giaNhoNhat).toLocaleString('vi-VN') + ' đ'
+                                : 'Liên hệ';
+                            const detailUrl = '/Home/ShopDetails?maSp=' + encodeURIComponent(maSp);
+                            html += "<div class='col-lg-3 col-md-4 col-sm-6'>";
+                            html += "  <div class='featured__item'>";
+                            html += "    <div class='featured__item__pic set-bg' style=\"background-image:url('" + imgPath + "')\">";
+                            html += "      <ul class='featured__item__pic__hover'>";
+                            html += "        <li><a href='#'><i class='fa fa-heart'></i></a></li>";
+                            html += "        <li><a href='" + detailUrl + "' title='Chi tiết'><i class='fa fa-retweet'></i></a></li>";
+                            html += "        <li><a href='#'><i class='fa fa-shopping-cart'></i></a></li>";
+                            html += "      </ul>";
+                            html += "    </div>";
+                            html += "    <div class='featured__item__text'>";
+                            html += "      <h6><a href='" + detailUrl + "'>" + item.tenSp + "</a></h6>";
+                            html += "      <h5>" + priceText + "</h5>";
+                            html += "    </div>";
+                            html += "  </div>";
+                            html += "</div>";
+                        });
+                    }
+                    $('#displayProducts').html(html);
+                    $('#titleProducts').text(categoryName + ' (' + (data ? data.length : 0) + ' sản phẩm)');
+                    $('#pagingProducts').hide();
+                    $('#menuCategoryAjax li a').css({ color: '', fontWeight: '' });
+                    if (element) {
+                        $(element).css({ color: '#7fad39', fontWeight: '600' });
+                    }
+                    if ($('#titleProducts').length) {
+                        $('html, body').animate({ scrollTop: $('#titleProducts').offset().top - 100 }, 400);
+                    }
+                },
+                error: function (xhr) {
+                    alert('Không thể tải sản phẩm: ' + xhr.statusText);
+                }
+            });
+        }
+    </script>
+}
+else
+{
+    <ul>
+        <li>
+            <a asp-controller="Home" asp-action="Shop">Tất cả sản phẩm</a>
+        </li>
+        @foreach (var category in Model)
+        {
+            <li>
+                <a asp-controller="Home" asp-action="ProductsByCategory" asp-route-maLoai="@category.MaLoai.Trim()">@(category.Loai ?? category.MaLoai)</a>
+            </li>
+        }
+    </ul>
+}

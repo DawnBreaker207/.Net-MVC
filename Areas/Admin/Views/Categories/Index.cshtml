@@ -1,16 +1,16 @@
 @model List<CategorySummaryItem>
 @{
-    ViewData["Title"] = "Quản lý Danh mục";
+    ViewData["Title"] = "Quản lý Loại sản phẩm";
 }
 
 <div class="page-header">
     <h3 class="page-title">
         <span class="page-title-icon bg-gradient-primary text-white me-2">
-            <i class="mdi mdi-format-list-bulleted"></i>
-        </span> Quản lý Danh mục
+            <i class="mdi mdi-view-list"></i>
+        </span> Quản lý Loại sản phẩm (tLoaiSP)
     </h3>
     <a class="btn btn-gradient-primary btn-sm" asp-action="Create">
-        <i class="mdi mdi-plus me-1"></i> Thêm danh mục
+        <i class="mdi mdi-plus me-1"></i> Thêm loại sản phẩm
     </a>
 </div>
 
@@ -20,8 +20,8 @@
             <table class="table table-hover align-middle">
                 <thead>
                     <tr>
-                        <th>ID</th>
-                        <th>Tên danh mục</th>
+                        <th>Mã loại</th>
+                        <th>Tên loại sản phẩm</th>
                         <th>Số sản phẩm</th>
                         <th class="text-end">Thao tác</th>
                     </tr>
@@ -30,16 +30,12 @@
                     @foreach (var item in Model)
                     {
                         <tr>
-                            <td>@item.Id</td>
+                            <td><code>@item.MaLoai</code></td>
                             <td class="fw-semibold">@item.Name</td>
-                            <td>
-                                <a asp-area="Admin" asp-controller="Products" asp-action="Index" asp-route-categoryId="@item.Id" class="badge badge-gradient-info text-decoration-none">
-                                    @item.ProductCount sản phẩm
-                                </a>
-                            </td>
+                            <td><span class="badge badge-gradient-info">@item.ProductCount</span></td>
                             <td class="text-end">
-                                <a class="btn btn-sm btn-outline-primary" asp-action="Edit" asp-route-id="@item.Id">Sửa</a>
-                                <a class="btn btn-sm btn-outline-danger" asp-action="Delete" asp-route-id="@item.Id">Xóa</a>
+                                <a class="btn btn-sm btn-outline-primary" asp-action="Edit" asp-route-id="@item.MaLoai">Sửa</a>
+                                <a class="btn btn-sm btn-outline-danger" asp-action="Delete" asp-route-id="@item.MaLoai">Xóa</a>
                             </td>
                         </tr>
                     }

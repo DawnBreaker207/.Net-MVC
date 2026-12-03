@@ -2,32 +2,39 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Tutorial.Areas.Admin.ViewModels;
 using Tutorial.Data;
+using Tutorial.Models.Authentication;
 
 namespace Tutorial.Areas.Admin.Controllers;
 
 [Area("Admin")]
+[Authentication(RequireAdmin = true)]
 public class HomeController : Controller
 {
-    private readonly AppDbContext _db;
+    private readonly QlbanVaLiContext _db;
 
-    public HomeController(AppDbContext db)
+    public HomeController(QlbanVaLiContext db)
     {
         _db = db;
     }
 
     public async Task<IActionResult> Index()
     {
-        var products = await _db.Products
-            .Include(p => p.Category)
-            .OrderByDescending(p => p.Id)
+        var products = await _db.TDanhMucSps
+            .AsNoTracking()
+            .Include(p => p.MaLoaiNavigation)
+            .OrderByDescending(p => p.MaSp)
             .ToListAsync();
 
-        var categories = await _db.Categories
+        var pricedProducts = products.Where(p => p.GiaNhoNhat.HasValue).ToList();
+
+        var categories = await _db.TLoaiSps
+            .AsNoTracking()
+            .Where(c => c.MaLoai != "string")
             .Select(c => new CategorySummaryItem
             {
-                Id = c.Id,
-                Name = c.Name,
-                ProductCount = c.Products.Count
+                MaLoai = c.MaLoai,
+                Name = c.Loai ?? c.MaLoai,
+                ProductCount = c.TDanhMucSps.Count
             })
             .OrderByDescending(c => c.ProductCount)
             .ThenBy(c => c.Name)
@@ -37,8 +44,8 @@ public class HomeController : Controller
         {
             TotalProducts = products.Count,
             TotalCategories = categories.Count,
-            AveragePrice = products.Count > 0 ? Math.Round(products.Average(p => p.Price), 2) : 0m,
-            HighestPrice = products.Count > 0 ? products.Max(p => p.Price) : 0m,
+            AveragePrice = pricedProducts.Count > 0 ? Math.Round(pricedProducts.Average(p => p.GiaNhoNhat!.Value), 0) : 0m,
+            HighestPrice = pricedProducts.Count > 0 ? pricedProducts.Max(p => p.GiaNhoNhat!.Value) : 0m,
             RecentProducts = products.Take(6).ToList(),
             CategorySummaries = categories
         };

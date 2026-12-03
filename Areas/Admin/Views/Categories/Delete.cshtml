@@ -1,28 +1,28 @@
-@model Category
+@model TLoaiSp
 @{
-    ViewData["Title"] = "Xóa Danh mục";
+    ViewData["Title"] = "Xóa Loại sản phẩm";
 }
 
 <div class="page-header">
     <h3 class="page-title">
         <span class="page-title-icon bg-gradient-danger text-white me-2">
             <i class="mdi mdi-delete"></i>
-        </span> Xác nhận xóa Danh mục
+        </span> Xác nhận xóa Loại sản phẩm
     </h3>
 </div>
 
 <div class="card">
     <div class="card-body">
-        <p class="mb-3">Bạn có chắc chắn muốn xóa danh mục <strong>@Model.Name</strong> (#@Model.Id)?</p>
-        @if (Model.Products.Count > 0)
+        <p class="mb-3">Bạn có chắc chắn muốn xóa loại sản phẩm <strong>@Model.Loai</strong> (<code>@Model.MaLoai</code>)?</p>
+        @if (Model.TDanhMucSps.Count > 0)
         {
             <div class="alert alert-warning">
-                Danh mục này hiện có <strong>@Model.Products.Count sản phẩm</strong>. Vui lòng chuyển hoặc xóa các sản phẩm trước khi xóa danh mục.
+                Loại sản phẩm này hiện có <strong>@Model.TDanhMucSps.Count</strong> sản phẩm nên không thể xóa trực tiếp.
             </div>
         }
-        <form asp-action="Delete" asp-route-id="@Model.Id" method="post">
+        <form asp-action="Delete" asp-route-id="@Model.MaLoai" method="post">
             @Html.AntiForgeryToken()
-            <button type="submit" class="btn btn-gradient-danger me-2" disabled="@(Model.Products.Count > 0 ? "disabled" : null)">Xác nhận xóa</button>
+            <button type="submit" class="btn btn-gradient-danger me-2">Xác nhận xóa</button>
             <a asp-action="Index" class="btn btn-light">Quay lại</a>
         </form>
     </div>

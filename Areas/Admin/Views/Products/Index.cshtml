@@ -1,4 +1,4 @@
-@model List<Product>
+@model Tutorial.ViewModels.PagedResult<TDanhMucSp>
 @{
     ViewData["Title"] = "Quản lý Sản phẩm";
 }
@@ -7,7 +7,7 @@
     <h3 class="page-title">
         <span class="page-title-icon bg-gradient-primary text-white me-2">
             <i class="mdi mdi-package-variant-closed"></i>
-        </span> Quản lý Sản phẩm
+        </span> Quản lý Sản phẩm (tDanhMucSP)
     </h3>
     <a class="btn btn-gradient-primary btn-sm" asp-action="Create">
         <i class="mdi mdi-plus me-1"></i> Thêm sản phẩm
@@ -18,13 +18,13 @@
     <div class="card-body">
         <form method="get" asp-action="Index" class="row g-2 align-items-end mb-4">
             <div class="col-md-5">
-                <label class="form-label mb-1">Tìm kiếm theo tên</label>
-                <input type="text" name="search" value="@ViewBag.Search" class="form-control form-control-sm" placeholder="Nhập tên sản phẩm..." />
+                <label class="form-label mb-1">Tìm kiếm theo mã / tên</label>
+                <input type="text" name="search" value="@ViewBag.Search" class="form-control form-control-sm" placeholder="Nhập mã hoặc tên sản phẩm..." />
             </div>
             <div class="col-md-4">
-                <label class="form-label mb-1">Lọc theo danh mục</label>
-                <select name="categoryId" asp-items="@ViewBag.Categories" class="form-select form-select-sm">
-                    <option value="">-- Tất cả danh mục --</option>
+                <label class="form-label mb-1">Lọc theo loại sản phẩm</label>
+                <select name="maLoai" asp-items="@ViewBag.Categories" class="form-select form-select-sm">
+                    <option value="">-- Tất cả loại --</option>
                 </select>
             </div>
             <div class="col-md-3 d-flex gap-2">
@@ -33,7 +33,7 @@
             </div>
         </form>
 
-        @if (Model.Count == 0)
+        @if (Model.Items.Count == 0)
         {
             <div class="alert alert-info mb-0">Không có sản phẩm nào phù hợp.</div>
         }
@@ -43,36 +43,59 @@
                 <table class="table table-hover align-middle">
                     <thead>
                         <tr>
-                            <th>ID</th>
+                            <th>Mã SP</th>
                             <th>Ảnh</th>
                             <th>Tên sản phẩm</th>
-                            <th>Danh mục</th>
-                            <th>Giá</th>
+                            <th>Loại SP</th>
+                            <th>Giá bán</th>
                             <th class="text-end">Thao tác</th>
                         </tr>
                     </thead>
                     <tbody>
-                        @foreach (var item in Model)
+                        @foreach (var item in Model.Items)
                         {
-                            var imgSrc = string.IsNullOrWhiteSpace(item.Image) ? Url.Content("~/img/featured/feature-1.jpg") : Url.Content("~/" + item.Image.TrimStart('/'));
+                            var imgSrc = string.IsNullOrWhiteSpace(item.AnhDaiDien)
+                                ? Url.Content("~/img/featured/feature-1.jpg")
+                                : Url.Content("~/ProductsImages/" + item.AnhDaiDien.Trim());
                             <tr>
-                                <td>@item.Id</td>
+                                <td><code>@item.MaSp</code></td>
                                 <td>
-                                    <img src="@imgSrc" alt="@item.Name" style="width:48px;height:48px;object-fit:cover;border-radius:6px;" onerror="this.src='@Url.Content("~/img/featured/feature-1.jpg")'" />
+                                    <img src="@imgSrc" alt="@item.TenSp" style="width:48px;height:48px;object-fit:cover;border-radius:6px;" onerror="this.src='@Url.Content("~/img/featured/feature-1.jpg")'" />
                                 </td>
-                                <td class="fw-semibold">@item.Name</td>
-                                <td><span class="badge badge-gradient-info">@(item.Category?.Name ?? "Chưa phân loại")</span></td>
-                                <td>$@item.Price.ToString("0.00")</td>
+                                <td class="fw-semibold">@item.TenSp</td>
+                                <td><span class="badge badge-gradient-info">@(item.MaLoaiNavigation?.Loai ?? item.MaLoai ?? "N/A")</span></td>
+                                <td>@(item.GiaNhoNhat.HasValue ? item.GiaNhoNhat.Value.ToString("#,##0") + " đ" : "Liên hệ")</td>
                                 <td class="text-end">
-                                    <a class="btn btn-sm btn-outline-info" asp-action="Details" asp-route-id="@item.Id">Chi tiết</a>
-                                    <a class="btn btn-sm btn-outline-primary" asp-action="Edit" asp-route-id="@item.Id">Sửa</a>
-                                    <a class="btn btn-sm btn-outline-danger" asp-action="Delete" asp-route-id="@item.Id">Xóa</a>
+                                    <a class="btn btn-sm btn-outline-info" asp-action="Details" asp-route-id="@item.MaSp">Chi tiết</a>
+                                    <a class="btn btn-sm btn-outline-primary" asp-action="Edit" asp-route-id="@item.MaSp">Sửa</a>
+                                    <a class="btn btn-sm btn-outline-danger" asp-action="Delete" asp-route-id="@item.MaSp">Xóa</a>
                                 </td>
                             </tr>
                         }
                     </tbody>
                 </table>
             </div>
+
+            @if (Model.TotalPages > 1)
+            {
+                <nav class="mt-3 d-flex justify-content-between align-items-center">
+                    <span class="text-muted small">Trang @Model.PageNumber / @Model.TotalPages (Tổng @Model.TotalItems sản phẩm)</span>
+                    <ul class="pagination pagination-sm mb-0">
+                        <li class="page-item @(Model.HasPreviousPage ? "" : "disabled")">
+                            <a class="page-link" asp-action="Index" asp-route-page="@(Model.PageNumber - 1)" asp-route-search="@ViewBag.Search" asp-route-maLoai="@ViewBag.MaLoai">Trước</a>
+                        </li>
+                        @for (int i = 1; i <= Model.TotalPages; i++)
+                        {
+                            <li class="page-item @(i == Model.PageNumber ? "active" : "")">
+                                <a class="page-link" asp-action="Index" asp-route-page="@i" asp-route-search="@ViewBag.Search" asp-route-maLoai="@ViewBag.MaLoai">@i</a>
+                            </li>
+                        }
+                        <li class="page-item @(Model.HasNextPage ? "" : "disabled")">
+                            <a class="page-link" asp-action="Index" asp-route-page="@(Model.PageNumber + 1)" asp-route-search="@ViewBag.Search" asp-route-maLoai="@ViewBag.MaLoai">Sau</a>
+                        </li>
+                    </ul>
+                </nav>
+            }
         }
     </div>
 </div>

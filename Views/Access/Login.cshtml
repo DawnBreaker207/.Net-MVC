@@ -1,0 +1,50 @@
+@model Tutorial.Models.TUser
+@{
+    ViewData["Title"] = "Đăng nhập";
+    Layout = "_Layout";
+}
+
+<section class="spad">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-5 col-md-7">
+                <div class="card shadow-sm border-0">
+                    <div class="card-body p-4 p-md-5">
+                        <div class="text-center mb-4">
+                            <h3 class="font-weight-bold">Đăng nhập</h3>
+                            <p class="text-muted mb-0">Đăng nhập hệ thống WebBanVaLi</p>
+                        </div>
+
+                        @if (ViewBag.Message != null)
+                        {
+                            <div class="alert alert-danger">@ViewBag.Message</div>
+                        }
+
+                        <form asp-controller="Access" asp-action="Login" method="post">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="returnUrl" value="@ViewBag.ReturnUrl" />
+
+                            <div class="form-group mb-3">
+                                <label asp-for="Username" class="font-weight-bold">Tên đăng nhập</label>
+                                <input asp-for="Username" class="form-control" placeholder="Nhập tên đăng nhập..." autofocus required />
+                            </div>
+
+                            <div class="form-group mb-4">
+                                <label asp-for="Password" class="font-weight-bold">Mật khẩu</label>
+                                <input asp-for="Password" type="password" class="form-control" placeholder="Nhập mật khẩu..." required />
+                            </div>
+
+                            <button type="submit" class="site-btn w-100">ĐĂNG NHẬP</button>
+                        </form>
+
+                        <div class="mt-4 pt-3 border-top small text-muted">
+                            <div><strong>Tài khoản mẫu (bảng tUser):</strong></div>
+                            <div>Admin: <code>admin</code> / <code>123456</code> hoặc <code>b</code> / <code>1</code></div>
+                            <div>Khách hàng: <code>user</code> / <code>123456</code> hoặc <code>a</code> / <code>1</code></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
